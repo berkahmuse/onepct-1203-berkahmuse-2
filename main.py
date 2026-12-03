@@ -6,22 +6,29 @@ finally files the paperwork its fan has been preparing.
 
 import os
 
-ENTRY = (
-    "I've been quiet-quitting since 40%; at 1%, I'm finally sending "
-    "the resignation my fan has been drafting all week."
+ENTRY = " ".join(
+    (
+        "I've been quiet-quitting since 40%; at 1%, I'm finally sending",
+        "the resignation my fan has been drafting all week.",
+    )
 )
 
 
+def validate(entry: str) -> bytes:
+    assert 1 <= len(entry) <= 200, len(entry)
+    assert entry.strip() and "\n" not in entry
+    return (entry + "\n").encode("utf-8")
+
+
 def main() -> None:
-    assert 1 <= len(ENTRY) <= 200, len(ENTRY)
-    assert ENTRY.strip() and "\n" not in ENTRY
+    payload = validate(ENTRY)
     output_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     target = os.path.join(output_dir, "entry.txt")
     with open(target, "wb") as fh:
-        fh.write((ENTRY + "\n").encode("utf-8"))
+        fh.write(payload)
     with open(target, "rb") as fh:
-        assert fh.read() == (ENTRY + "\n").encode("utf-8")
+        assert fh.read() == payload
 
 
 if __name__ == "__main__":
